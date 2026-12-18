@@ -1,0 +1,31 @@
+# Render Blueprint: runs the NovaChat AI backend (API + database + uploads).
+# SQLite needs a PERSISTENT DISK, which Render only offers on paid instances (the free plan wipes data).
+services:
+  - type: web
+    name: novachat-ai
+    runtime: node
+    plan: starter
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: novachat-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATA_DIR
+        value: /var/data
+      - key: TRUST_PROXY
+        value: "2"
+      # Your public Netlify address (https, no trailing slash). Used for secure cookies and email links.
+      - key: APP_URL
+        value: https://incandescent-douhua-812bae.netlify.app
+      # ---- Secrets: Render asks you for these in its dashboard; they are never stored in this file ----
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
